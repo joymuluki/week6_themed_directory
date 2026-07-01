@@ -1,23 +1,64 @@
+import { useState, useEffect } from "react";
 import ProfileCard from "../components/ProfileCard";
 import { Link } from "react-router-dom";
 
-const users = [
-  { id: 1, name: "Amaya", role: "Data Analyst", location: "Nairobi", bio: "fascinated by data" },
-  { id: 2, name: "Papaya", role: "System Administrator", location: "Mombasa", bio: "overseeing system activities " },
-  { id: 3, name: "Quincy", role: "Frontend Developer", location: "Kisumu", bio: "Creating beuatiful user-friendly interfaces" },
-  { id: 4, name: "Druski", role: "Software Engineer", location: "Nakuru", bio: "Passionate about writing clean, efficient code" },
-  { id: 5, name: "Saraya", role: "Backend Developer", location: "Eldoret", bio: "Skilled in building robust backend systems" },
-];
+
 
 function Home() {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+
+  async function getUsers() {
+    try {
+
+    const response = await fetch(
+      "https://jsonplaceholder.typicode.com/users"
+    );
+     if (!response.ok) {
+        throw new Error("Failed to fetch users.");
+     }
+    const data = await response.json();
+
+    setUsers(data);
+  } catch (err){
+    setError("Failed to fetch users.");
+  } finally {
+    setLoading(false);
+  }
+  }
+  getUsers();
+
+}, []);
+if (loading) {
+  return <h2>Loading users...</h2>;
+}
+if (error) {
+  return <h2>{error}</h2>;
+}
+const filteredUsers = users.filter((user) =>
+  user.name.toLowerCase().includes(search.toLowerCase())
+);
   return (
     <div className="page">
       <h1>Team Directory</h1>
-
+      <input
+        type="text"
+        placeholder="Search users..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
       <div className="grid">
-        {users.map((user) => (
+        {filteredUsers.map((user) => (
           <div key={user.id} className="cardBox">
-            <ProfileCard {...user} />
+            <ProfileCard
+  name={user.name}
+  role={user.company.name}
+  location={user.address.city}
+  bio="Team member in our company."
+/>
 
             <Link to={`/profile/${user.id}`}>
               View Profile

@@ -1,32 +1,44 @@
 import { useParams } from "react-router-dom";
-
-const users = [
-  { id: 1, name: "Amaya", role: "Data Analyst", location: "Nairobi", bio: "fascinated by data" },
-  { id: 2, name: "Papaya", role: "System Administrator", location: "Mombasa", bio: "overseeing system activities " },
-  { id: 3, name: "Quincy", role: "Frontend Developer", location: "Kisumu", bio: "Creating beuatiful user-friendly interfaces" },
-  { id: 4, name: "Druski", role: "Software Engineer", location: "Nakuru", bio: "Passionate about writing clean, efficient code" },
-  { id: 5, name: "Saraya", role: "Backend Developer", location: "Eldoret", bio: "Skilled in building robust backend systems" },
-];
+import { useState, useEffect } from "react";
 
 function Profile() {
   const { id } = useParams();
 
-  const user = users.find((u) => u.id === Number(id));
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  if (!user) {
-    return (
-      <div className="page">
-        <h2>User not found</h2>
-      </div>
-    );
+  useEffect(() => {
+    async function getUser() {
+      const response = await fetch(
+        `https://jsonplaceholder.typicode.com/users/${id}`
+      );
+
+      const data = await response.json();
+
+      setUser(data);
+      setLoading(false);
+    }
+
+    getUser();
+  }, [id]);
+
+  if (loading) {
+    return <h2>Loading profile...</h2>;
   }
 
   return (
     <div className="profile">
       <h1>{user.name}</h1>
-      <p><b>Role:</b> {user.role}</p>
-      <p><b>Location:</b> {user.location}</p>
-      <p>{user.bio}</p>
+
+      <p><b>Email:</b> {user.email}</p>
+
+      <p><b>Phone:</b> {user.phone}</p>
+
+      <p><b>Company:</b> {user.company.name}</p>
+
+      <p><b>Website:</b> {user.website}</p>
+
+      <p><b>City:</b> {user.address.city}</p>
     </div>
   );
 }

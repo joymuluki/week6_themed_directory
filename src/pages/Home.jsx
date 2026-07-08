@@ -1,5 +1,8 @@
 import { useState, useEffect } from "react";
+import SearchBar from "../components/SearchBar";
+import UserList from "../components/UserList";
 import ProfileCard from "../components/ProfileCard";
+import ThemeButton from "../components/ThemeButton";
 import { Link } from "react-router-dom";
 
 
@@ -38,34 +41,20 @@ if (loading) {
 if (error) {
   return <h2>{error}</h2>;
 }
-const filteredUsers = users.filter((user) =>
-  user.name.toLowerCase().includes(search.toLowerCase())
-);
+
   return (
     <div className="page">
       <h1>Team Directory</h1>
-      <input
-        type="text"
-        placeholder="Search users..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-      <div className="grid">
-        {filteredUsers.map((user) => (
-          <div key={user.id} className="cardBox">
-            <ProfileCard
-  name={user.name}
-  role={user.company.name}
-  location={user.address.city}
-  bio="Team member in our company."
+      <ThemeButton />
+      <SearchBar
+  search={search}
+  setSearch={setSearch}
 />
-
-            <Link to={`/profile/${user.id}`}>
-              View Profile
-            </Link>
-          </div>
-        ))}
-      </div>
+      <UserList
+  users={users}
+  search={search}
+/>
+      
     </div>
   );
 }
